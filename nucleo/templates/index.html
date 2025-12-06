@@ -1,0 +1,311 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KIT EDUCATIVO: Visual Studio Code</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #23272e;
+      --accent: #007acc;
+      --success: #10b981;
+      --error: #ef4444;
+      --border-color: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-main); line-height: 1.6; }
+    .app-header { background: var(--primary); color: white; padding: 3rem 1rem; text-align: center; background-image: linear-gradient(135deg, #1e1e1e 0%, #007acc 100%); box-shadow: var(--shadow-md); margin-bottom: -3rem; padding-bottom: 5rem; }
+    .app-header h1 { margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -0.025em; }
+    .app-header p { margin-top: 0.5rem; color: #e2e8f0; font-size: 1rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+    .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem 1.5rem; position: relative; z-index: 10; }
+    main { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+    .card { background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); padding: 1.5rem; overflow: hidden; }
+    .card h2 { margin-top: 0; font-size: 1.1rem; font-weight: 600; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+    .media-container img { width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--border-color); }
+    .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-sm); background: black; }
+    .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .resources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .resource-link { display: flex; align-items: center; gap: 1rem; background: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-decoration: none; color: var(--text-main); transition: all 0.2s ease; }
+    .resource-link:hover { background: #fff; border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .resource-icon { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: white; border-radius: 8px; border: 1px solid var(--border-color); color: var(--accent); }
+    .resource-info h4 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+    .resource-info span { font-size: 0.8rem; color: var(--text-muted); }
+    .quiz-section { background: linear-gradient(to bottom, #ffffff, #f8fafc); }
+    .quiz-question { margin-bottom: 2rem; }
+    .quiz-question p { font-weight: 600; margin-bottom: 1rem; font-size: 1rem; }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .quiz-option { position: relative; }
+    .quiz-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+    .quiz-option label { display: flex; align-items: center; padding: 0.85rem 1rem; background: white; border: 2px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; font-size: 0.95rem; transition: all 0.2s; color: var(--text-muted); }
+    .quiz-option label::before { content: ""; width: 18px; height: 18px; border: 2px solid var(--border-color); border-radius: 50%; margin-right: 12px; flex-shrink: 0; transition: all 0.2s; }
+    .quiz-option input[type="radio"]:checked + label { border-color: var(--accent); background-color: #f0f9ff; color: var(--primary); font-weight: 500; }
+    .quiz-option input[type="radio"]:checked + label::before { border-color: var(--accent); background-color: var(--accent); box-shadow: inset 0 0 0 3px white; }
+    .quiz-option label:hover { background-color: #f1f5f9; }
+    .feedback { margin-top: 0.75rem; padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 500; display: none; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    .feedback.correct { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .feedback.incorrect { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .btn-quiz { width: 100%; background: var(--accent); color: white; padding: 1rem; border: none; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
+    .btn-quiz:hover { background: #005a9e; box-shadow: 0 4px 12px rgba(0, 122, 204, 0.3); }
+    .quiz-result { margin-top: 1.5rem; padding: 1.5rem; text-align: center; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: var(--radius-sm); font-weight: 600; display: none; }
+    @media (min-width: 900px) {
+      main { grid-template-columns: 2fr 1.2fr; align-items: start; }
+      .app-header { text-align: left; padding: 4rem 1rem 6rem 1rem; }
+      .app-header p { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container" style="padding-bottom: 0; margin-bottom: 0;">
+      <h1>KIT EDUCATIVO: Dominando VS Code</h1>
+      <p>Aprende a configurar, personalizar y potenciar tu flujo de trabajo con el editor de código más popular del mundo.</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <main>
+      
+      <section style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <div class="card">
+          <h2>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+            Infografía: Atajos Esenciales
+          </h2>
+          
+          <div class="media-container">
+            <img src="{{ link_infografia }}" alt="Mapa de atajos de teclado VS Code">
+          </div>
+
+          <div class="resources-grid">
+            <a class="resource-link" href="{{ link_guia_pdf }}" target="_blank" rel="noopener noreferrer">
+              <div class="resource-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+              </div>
+              <div class="resource-info">
+                <h4>Cheat Sheet PDF</h4>
+                <span>Lista completa de comandos</span>
+              </div>
+            </a>
+
+            <a class="resource-link" href="{{ link_presentacion_slides }}" target="_blank" rel="noopener noreferrer">
+              <div class="resource-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" x2="20" y1="8" y2="14"/><line x1="23" x2="17" y1="11" y2="11"/></svg>
+              </div>
+              <div class="resource-info">
+                <h4>Guía de Extensiones</h4>
+                <span>Plugins recomendados</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+            Video Tutorial
+          </h2>
+          <div class="video-wrapper">
+            <iframe id="videoFrame" title="VS Code Tutorial" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        </div>
+
+      </section>
+
+      <aside>
+        <div class="card quiz-section">
+          <h2>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Test de Conocimiento
+          </h2>
+          
+          <form id="quizForm">
+            <div class="quiz-question">
+              <p>1. ¿Qué atajo abre la "Paleta de Comandos"?</p>
+              <div class="quiz-options">
+                <div class="quiz-option">
+                  <input type="radio" id="q1a" name="pregunta1" value="incorrecta">
+                  <label for="q1a">Ctrl + S</label>
+                </div>
+                <div class="quiz-option">
+                  <input type="radio" id="q1b" name="pregunta1" value="correcta">
+                  <label for="q1b">Ctrl + Shift + P</label>
+                </div>
+                <div class="quiz-option">
+                  <input type="radio" id="q1c" name="pregunta1" value="incorrecta">
+                  <label for="q1c">Alt + F4</label>
+                </div>
+              </div>
+              <div class="feedback" id="feedback1"></div>
+            </div>
+
+            <div class="quiz-question">
+              <p>2. ¿Para qué sirve el Marketplace?</p>
+              <div class="quiz-options">
+                <div class="quiz-option">
+                  <input type="radio" id="q2a" name="pregunta2" value="correcta">
+                  <label for="q2a">Instalar extensiones y temas</label>
+                </div>
+                <div class="quiz-option">
+                  <input type="radio" id="q2b" name="pregunta2" value="incorrecta">
+                  <label for="q2b">Comprar licencias de Windows</label>
+                </div>
+                <div class="quiz-option">
+                  <input type="radio" id="q2c" name="pregunta2" value="incorrecta">
+                  <label for="q2c">Actualizar el navegador</label>
+                </div>
+              </div>
+              <div class="feedback" id="feedback2"></div>
+            </div>
+
+            <div class="quiz-question">
+              <p>3. ¿Qué herramienta de control de versiones viene integrada?</p>
+              <div class="quiz-options">
+                <div class="quiz-option">
+                  <input type="radio" id="q3a" name="pregunta3" value="incorrecta">
+                  <label for="q3a">SVN</label>
+                </div>
+                <div class="quiz-option">
+                  <input type="radio" id="q3b" name="pregunta3" value="incorrecta">
+                  <label for="q3b">Mercurial</label>
+                </div>
+                <div class="quiz-option">
+                  <input type="radio" id="q3c" name="pregunta3" value="correcta">
+                  <label for="q3c">Git</label>
+                </div>
+              </div>
+              <div class="feedback" id="feedback3"></div>
+            </div>
+
+            <button type="button" class="btn-quiz" onclick="verificarRespuestas()">
+              Validar Respuestas
+            </button>
+            <div class="quiz-result" id="quizResult"></div>
+          </form>
+        </div>
+      </aside>
+
+    </main>
+
+    <footer style="margin-top: 3rem; text-align: center; color: var(--text-muted); padding-bottom: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+      <small>© 2024 Kit Educativo VS Code. Todos los derechos reservados.</small>
+    </footer>
+  </div>
+
+  <script>
+    function initializeVideoEmbed() {
+      const iframe = document.getElementById('videoFrame');
+      const videoUrlTemplate = '{{ link_video_tutorial }}'; 
+
+      function getEmbedUrl(url) {
+        if (!url || url.includes('embed')) return url; 
+        try {
+          const urlObj = new URL(url);
+          
+          if (urlObj.hostname.includes('youtube.com') && urlObj.searchParams.get('v')) {
+            const videoId = urlObj.searchParams.get('v');
+            return `https://www.youtube.com/embed/${videoId}`;
+          }
+          if (urlObj.hostname.includes('youtu.be') && urlObj.pathname.length > 1) {
+              const videoId = urlObj.pathname.substring(1);
+              return `https://www.youtube.com/embed/${videoId}`;
+          }
+        } catch (e) {
+          return ''; 
+        }
+        return url;
+      }
+
+      const embedUrl = getEmbedUrl(videoUrlTemplate);
+      
+      if (iframe && embedUrl) {
+        iframe.src = embedUrl;
+      }
+    }
+    document.addEventListener('DOMContentLoaded', initializeVideoEmbed);
+    
+    function verificarRespuestas() {
+      const respuestasCorrectas = {
+        'pregunta1': 'correcta', 
+        'pregunta2': 'correcta', 
+        'pregunta3': 'correcta'  
+      };
+      let puntuacion = 0;
+      let totalPreguntas = 3;
+      let preguntasRespondidas = 0;
+
+      for (let i = 1; i <= totalPreguntas; i++) {
+        const nombrePregunta = 'pregunta' + i;
+        const radios = document.getElementsByName(nombrePregunta);
+        let respuestaSeleccionada = null;
+        for(let r of radios) { if(r.checked) respuestaSeleccionada = r; }
+
+        const feedbackDiv = document.getElementById('feedback' + i);
+        feedbackDiv.className = 'feedback'; 
+
+        if (!respuestaSeleccionada) {
+          feedbackDiv.innerHTML = '⚠️ Selecciona una opción.';
+          feedbackDiv.classList.add('incorrect');
+          feedbackDiv.style.display = 'block';
+        } else {
+          preguntasRespondidas++;
+          const valorRespuesta = respuestaSeleccionada.value;
+          if (valorRespuesta === respuestasCorrectas[nombrePregunta]) {
+            feedbackDiv.innerHTML = '<strong>✓ Correcto</strong>';
+            feedbackDiv.classList.add('correct');
+            puntuacion++;
+          } else {
+            const labelCorrecta = document.querySelector(`input[name="${nombrePregunta}"][value="correcta"] + label`).innerText;
+            feedbackDiv.innerHTML = `<strong>✗ Incorrecto.</strong><br>La respuesta era: <em>${labelCorrecta}</em>`;
+            feedbackDiv.classList.add('incorrect');
+          }
+          feedbackDiv.style.display = 'block';
+        }
+      }
+
+      const resultDiv = document.getElementById('quizResult');
+      if (preguntasRespondidas > 0) {
+        let mensaje = '';
+        if (puntuacion === totalPreguntas) {
+          mensaje = `🏆 ¡Excelente! (${puntuacion}/${totalPreguntas})`;
+        } else if (puntuacion >= 2) {
+          mensaje = `👍 Muy bien. (${puntuacion}/${totalPreguntas})`;
+        } else {
+          mensaje = `📚 Sigue practicando. (${puntuacion}/${totalPreguntas})`;
+        }
+        resultDiv.textContent = mensaje;
+        resultDiv.style.display = 'block';
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        const num = this.name.replace('pregunta', '');
+        const fb = document.getElementById('feedback' + num);
+        if(fb) fb.style.display = 'none';
+        const res = document.getElementById('quizResult');
+        if(res) res.style.display = 'none';
+      });
+    });
+  </script>
+</body>
+</html>
